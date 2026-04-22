@@ -1,0 +1,4 @@
+[deployment]
+version=1.2.3
+deployed_by=ansible-playbook
+deployment_date={{ ansible_date_time.iso8601 }}

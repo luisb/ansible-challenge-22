@@ -1,0 +1,27 @@
+---
+- name: Set custom facts on webservers
+  hosts: webservers
+  become: true
+  tasks:
+    - name: Ensure /etc/ansible/facts.d exists
+      ansible.builtin.file:
+        path: /etc/ansible/facts.d
+        state: directory
+        mode: '0755'
+
+    - name: Render templated local.fact
+      ansible.builtin.template:
+        src: files/local.fact
+        dest: /etc/ansible/facts.d/local.fact
+      notify: update facts
+
+    - name: Flush handlers after local fact created
+      ansible.builtin.meta: flush_handlers
+
+    - name: Verify fact exists
+      ansible.builtin.debug:
+        var: ansible_local.local.deployment.version
+
+  handlers:
+    - name: update facts
+      ansible.builtin.setup:
